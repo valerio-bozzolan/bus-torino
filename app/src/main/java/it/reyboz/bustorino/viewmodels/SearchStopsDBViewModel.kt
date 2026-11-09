@@ -37,14 +37,18 @@ class SearchStopsDBViewModel(application: Application): AndroidViewModel(applica
             }
             else {
                 delay(250.milliseconds)
-                //showQueryResult.postValue(true)
+                if(r.byId){
+                    try{
+                        val c = r.q.toInt()
+                    } catch (e: NumberFormatException){
+                        Log.w(TAG, "Tried to search stop by Id but query is not numeric: ",e)
+                        emit(emptyList<Stop>())
+                        //do nothing else
+                        return@liveData
+                    }
+                }
                 val list = nextGenDB.searchStopsByCodeOrName(r.q, r.byId)
-                /*if (r.byId)
-                    emit(list.sortedBy { it.ID })
-                else
-                    emit(list.sortedBy { it.numRoutesStopping }.reversed())
 
-                 */
                 emit(list.sortedWith(StopSorterSearch(r.byId)))
             }
         }
