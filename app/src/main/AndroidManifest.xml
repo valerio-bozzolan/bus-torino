@@ -121,7 +121,7 @@
                  android:name="info.mqtt.android.service.MqttService"
                  android:exported="false"
         />
-        <service android:name=".services.ArrivalTimesNotificationService"
+        <service android:name=".services.ArrivalsStopNotificationService"
                  android:foregroundServiceType="dataSync"
                  android:exported="false"
                  />

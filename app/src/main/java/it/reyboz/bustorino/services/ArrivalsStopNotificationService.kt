@@ -4,11 +4,13 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import it.reyboz.bustorino.ActivityPrincipal
 import it.reyboz.bustorino.R
 import it.reyboz.bustorino.backend.Notifications
@@ -23,15 +25,18 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 import androidx.core.net.toUri
 import it.reyboz.bustorino.backend.Fetcher
+import it.reyboz.bustorino.backend.Palina
+import it.reyboz.bustorino.backend.Passaggio
 import kotlinx.coroutines.isActive
 
-class ArrivalTimesNotificationService : Service() {
+class ArrivalsStopNotificationService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var stopId: String? = null
     private var sources: Array<String> = emptyArray()
     private lateinit var arrivalsRepo : ArrivalsRepository
+    private var lastPalina : Palina? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -45,7 +50,8 @@ class ArrivalTimesNotificationService : Service() {
             return START_NOT_STICKY
         }
 
-        startForeground(NOTIF_ID, buildNotification("Caricamento..."))
+        startForeground(NOTIF_ID, buildNotification("Arrivals"))
+        ArrivalsStopServiceState.setRunning(true)
 
         if(intent!=null) {
             stopId = intent.getStringExtra(EXTRA_STOP_ID)
@@ -58,28 +64,36 @@ class ArrivalTimesNotificationService : Service() {
             return START_NOT_STICKY
         }
         val stopRun = stopId+""
-        if (job?.isActive != true) {
+        ArrivalsStopServiceState.setStop(stopRun)
+        //if (job?.isActive != true) {
+        if(job?.isActive == true) job?.cancel()
             job = scope.launch {
                 while (isActive) {
-                    var text = ""
+                    var messageText = ""
                     try {
                         val palinaRes = arrivalsRepo.fetchArrivals(stopRun, fetchers, object : ArrivalsRepository.Listener {
 
                         })
                         if(palinaRes.fetcherResult == Fetcher.Result.OK){
-                            text += "OK"
+                            val palina = palinaRes.data!!
+                            palina.sortRoutes()
+                            palina.sortAllPassaggi()
+                            lastPalina  = palina
+                            //if(isActive) updateNotification(palina)
+                            messageText = buildMessage(palina)
+
                         } else{
-                            text += "Error: ${palinaRes.fetcherResult.name}"
+                            messageText += "Error: ${palinaRes.fetcherResult.name}"
                         }
                     } catch (e: Exception) {
-                        text += "Errore: ${e.message}"
+                        messageText += "Errore: ${e.message}"
                     }
                     if(!isActive) break
-                    updateNotification(text)
-                    delay(30.seconds)
+                    updateNotification(messageText)
+                    delay(15.seconds)
                 }
             }
-        }
+        //}
         return START_REDELIVER_INTENT
     }
 
@@ -90,13 +104,13 @@ class ArrivalTimesNotificationService : Service() {
 
         val notification=  NotificationCompat.Builder(this, Notifications.ARRIVAL_TIMES_CHANNELS_ID)
             .setSmallIcon(R.drawable.ic_baseline_departure_board_24)
-            .setContentTitle("Stato")
+            //.setContentTitle("Stato")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true) // evita suoni/vibrazioni ad ogni update
             .setContentIntent(
                 PendingIntent.getActivity(
-                    this, 0, launchIntent,
+                    this, 15151521, launchIntent,
                     PendingIntent.FLAG_IMMUTABLE
                 )
             )
@@ -123,10 +137,26 @@ class ArrivalTimesNotificationService : Service() {
     private fun stopEverything() {
         job?.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)         // toglie la notifica
+        ArrivalsStopServiceState.setRunning(false)
         stopSelf()
     }
 
+    private fun buildMessage(palina: Palina): String{
+        val sb = StringBuilder()
+        val routes = palina.queryAllRoutes().filter { r-> r.numPassaggi()>0 }.sortedBy { r -> r.passaggi.first() }
+        val context = applicationContext
+        sb.append("${palina.ID} - ${palina.stopDisplayName}: ")
+        for (i in routes.indices){
+            val r = routes.get(i)
+            if(r.numPassaggi()==0) continue
 
+            val pass = r.passaggi.first()
+            sb.append("${r.displayCode} @ ${pass.getGTTString()}")
+            if( i<routes.size-1)
+                sb.append(", ")
+        }
+        return sb.toString()
+    }
     private fun updateNotification(text: String) {
         getSystemService(NotificationManager::class.java)
             .notify(NOTIF_ID, buildNotification(text)) // stesso ID = aggiorna
@@ -134,6 +164,7 @@ class ArrivalTimesNotificationService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        ArrivalsStopServiceState.setRunning(false)
         super.onDestroy()
     }
 
@@ -147,6 +178,15 @@ class ArrivalTimesNotificationService : Service() {
 
         const val DEBUG_TAG = "BusTO-ArrivalsStopService"
         const val ACTION_STOP = "it.reyboz.bustorino.action.STOP_ARRIVALS_UPDATES"
+
+        @JvmStatic
+        fun startService(context: Context, stopID: String, sources: Array<Passaggio.Source>){
+            val intent = Intent(context, ArrivalsStopNotificationService::class.java).apply {
+                putExtra(EXTRA_STOP_ID, stopID)
+                putExtra(EXTRA_FETCHER_SOURCES, sources.map{it.name}.toTypedArray())
+            }
+            ContextCompat.startForegroundService(context, intent)
+        }
 
     }
 }

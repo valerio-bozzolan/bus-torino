@@ -18,6 +18,7 @@
 package it.reyboz.bustorino.fragments
 
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.os.Bundle
 import android.util.Log
@@ -48,6 +49,7 @@ import it.reyboz.bustorino.data.AppDataProvider
 import it.reyboz.bustorino.data.NextGenDB
 import it.reyboz.bustorino.data.UserDB
 import it.reyboz.bustorino.middleware.CoroutineFavoriteAction
+import it.reyboz.bustorino.services.ArrivalsStopNotificationService
 import it.reyboz.bustorino.util.LinesNameSorter
 import it.reyboz.bustorino.viewmodels.ArrivalsViewModel
 import it.reyboz.bustorino.viewmodels.ServiceAlertsViewModel
@@ -69,6 +71,8 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
     //Views
     protected lateinit var addToFavorites: ImageButton
     protected lateinit var openInMapButton: ImageButton
+
+    private lateinit var pinIconButton: ImageButton
     protected lateinit var arrivalsSourceTextView: TextView
     private lateinit var messageTextView: TextView
     private lateinit var preMessageTextView: TextView // this hold the "Arrivals at: " text
@@ -263,6 +267,18 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
             updateFragmentData(tentPalina)
 
         }
+        pinIconButton = root.findViewById<ImageButton>(R.id.pinIconButton)
+        pinIconButton.setOnClickListener {
+            if(arrivalsViewModel.isPalinaPinned.value!!) {
+                requireContext().startService(
+                    Intent(context, ArrivalsStopNotificationService::class.java).setAction(
+                        ArrivalsStopNotificationService.ACTION_STOP)
+                )
+            } else if(arrivalsViewModel.getStopID()!=null){
+                ArrivalsStopNotificationService.startService(requireContext(), arrivalsViewModel.getStopID()!!,
+                    arrayOf(arrivalsViewModel.sourcesLiveData.value!!))
+            }
+        }
         //lastUpdatedPalina?.let { showArrivalsSources(it) }
         return root
     }
@@ -351,6 +367,12 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
                       alertsCardView.visibility = View.GONE
                   }
         }
+        arrivalsViewModel.isPalinaPinned.observe(viewLifecycleOwner, { isPalinaPinned ->
+            if(isPalinaPinned)
+                pinIconButton.setImageResource(R.drawable.pin_angle_filled)
+            else
+                pinIconButton.setImageResource(R.drawable.pin_angle)
+        })
     }
 
     private fun showShortToast(id: Int) = showToastMessage(id,true)
@@ -398,6 +420,8 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
         else
             loadingMessageTextView.text = getString(R.string.no_arrivals_stop)
     }
+
+
 
     override fun onResume() {
         super.onResume()

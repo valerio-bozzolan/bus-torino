@@ -31,6 +31,7 @@ import it.reyboz.bustorino.backend.mato.MatoAPIFetcher
 import it.reyboz.bustorino.data.NextGenDB
 import it.reyboz.bustorino.data.OldDataRepository
 import it.reyboz.bustorino.middleware.RecursionHelper
+import it.reyboz.bustorino.services.ArrivalsStopServiceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
@@ -55,6 +56,7 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
     private val stopID = MutableLiveData<String>()
 
     fun setStopId(stopId: String) { stopID.value = (stopId) }
+    fun getStopID() = stopID.value
     val stopFavoritesData = stopID.switchMap { oldRepo.getFavoritesLiveDataByStopId(listOf(it))}
     val stopInFavorites = stopFavoritesData.map { it!=null && it.isNotEmpty() }
 
@@ -64,6 +66,19 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
     private val stopFromDB = MutableLiveData<Stop>()
 
     val arrivalsRequestRunningLiveData = MutableLiveData(false)
+
+    val isPalinaPinned = MediatorLiveData<Boolean>().apply {
+        addSource(ArrivalsStopServiceState.isRunning) { running ->
+            var isPalina = false
+            if(running && stopID.value == ArrivalsStopServiceState.stopIDRunning.value)
+                isPalina = true
+            postValue(isPalina)
+        }
+
+        addSource(ArrivalsStopServiceState.stopIDRunning){ sID ->
+            postValue(ArrivalsStopServiceState.isRunning.value == true && stopID.value == sID)
+        }
+    }
 
     private val oldRepoStopCallback = OldDataRepository.Callback<ArrayList<Stop>>{ stopListRes ->
         if(stopIdRequested.isEmpty()) return@Callback

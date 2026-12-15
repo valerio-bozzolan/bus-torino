@@ -37,8 +37,7 @@
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
                                 android:textAppearance="?android:attr/textAppearanceMedium"
-                                app:layout_constraintHorizontal_bias="0.0"
-                        android:visibility="visible"/>
+                                android:visibility="visible" app:layout_constraintBottom_toBottomOf="parent"/>
                         <TextView
                                 android:id="@+id/messageTextView"
                                 android:layout_width="0dp"
@@ -62,7 +61,6 @@
                                 android:layout_gravity="end"
                                 android:layout_margin="5dp"
                                 app:layout_constraintTop_toTopOf="parent"
-                                app:layout_constraintBottom_toBottomOf="parent"                        app:layout_constraintEnd_toStartOf="@id/openInMapButton"
                                 app:layout_constraintStart_toEndOf="@id/messageTextView"
                                 android:background="@android:color/transparent"
                                 android:foreground="?attr/selectableItemBackground"
@@ -74,17 +72,33 @@
                                 android:layout_width="35dp"
                                 android:layout_height="35dp"
                                 android:layout_gravity="end"
-                                android:layout_margin="5dp"
+                                android:layout_margin="8dp"
                                 app:layout_constraintTop_toTopOf="parent"
-                                app:layout_constraintBottom_toBottomOf="parent"                        app:layout_constraintEnd_toEndOf="parent"
                                 app:layout_constraintStart_toEndOf="@id/addToFavorites"
                                 android:background="@android:color/transparent"
                                 android:foreground="?attr/selectableItemBackground"
                                 app:srcCompat="@drawable/road_map_line"
                                 app:tint="?colorPrimary"
                                 tools:ignore="OnClick"
+                                app:layout_constraintEnd_toEndOf="parent"/>
+                        <ImageButton
+                                android:id="@+id/pinIconButton"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="end"
+                                android:layout_margin="8dp"
+                                app:layout_constraintTop_toBottomOf="@id/openInMapButton"
+                                app:layout_constraintBottom_toBottomOf="parent"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toEndOf="@id/addToFavorites"
+                                android:background="@android:color/transparent"
+                                android:foreground="?attr/selectableItemBackground"
+                                app:srcCompat="@drawable/pin_angle"
+                                app:tint="?colorPrimary"
+                                tools:ignore="OnClick"
                                 android:layout_marginEnd="12dp"
-                                />
+                        />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.cardview.widget.CardView>

@@ -43,6 +43,8 @@ data class Passaggio(
         return this.passaggioGTT
     }
 
+    fun getGTTString() = this.passaggioGTT
+
 
     /*override fun compareTo(other: Passaggio?): Int {
         if (this.hh == UNKNOWN_TIME || other.hh == UNKNOWN_TIME) return 0
