@@ -117,9 +117,14 @@
                     android:value="it.reyboz.bustorino.ActivityPrincipal"/>
         </activity>
 
-        <service tools:node="replace" android:name="info.mqtt.android.service.MqttService"
+        <service tools:node="replace"
+                 android:name="info.mqtt.android.service.MqttService"
                  android:exported="false"
         />
+        <service android:name=".services.ArrivalTimesNotificationService"
+                 android:foregroundServiceType="dataSync"
+                 android:exported="false"
+                 />
     </application>
 
 </manifest>

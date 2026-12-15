@@ -13,6 +13,8 @@ public class Notifications {
     public static final String DB_UPDATE_CHANNELS_ID ="Database Update";
     public static final String MATO_LIVE_POSITIONS_CHANNEL="Live Positions";
 
+    public static final String ARRIVAL_TIMES_CHANNELS_ID="ArrivalTimesBus";
+
     //match this value to the one used by the MQTTAndroidClient MANUALLY
 
     public static void createDefaultNotificationChannel(Context context) {
@@ -100,6 +102,19 @@ public class Notifications {
                 context.getString(R.string.database_notification_channel),
                 NotificationManager.IMPORTANCE_MIN
             );
+            NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
+
+    public static void createArrivalsNotificationsChannel(Context context){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    Notifications.ARRIVAL_TIMES_CHANNELS_ID,
+                    context.getString(R.string.arrivals_notification_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+            );
+            channel.setDescription(context.getString(R.string.arrivals_notification_channel_descript));
             NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);
         }

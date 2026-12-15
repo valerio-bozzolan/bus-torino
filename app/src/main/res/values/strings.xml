@@ -239,6 +239,8 @@
     <string name="default_notification_channel_description">Default channel for notifications</string>
     <string name="database_notification_channel">Database operations</string>
     <string name="database_notification_channel_desc">Updates of the app database</string>
+    <string name="arrivals_notification_channel">Arrival times</string>
+    <string name="arrivals_notification_channel_descript">Arrival times for a single stop</string>
     <string name="live_position_service_name">BusTO - live position service</string>
     <string name="live_positions_notification_channel">Live positions</string>
     <string name="live_positions_notification_channel_desc">Showing activity related to the live positions service
@@ -273,6 +275,7 @@
     <string name="requesting_db_update">Launching database update</string>
     <string name="downloading_data_mato">Downloading data from MaTO server</string>
     <string name="downloading_alerts_message">Downloading realtime alerts data</string>
+    <string name="stop_service_notification">Stop service</string>
 
     <!-- preferences -->
     <string name="pref_directions_capitalize">Capitalize directions</string>
