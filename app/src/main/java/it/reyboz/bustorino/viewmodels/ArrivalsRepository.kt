@@ -12,6 +12,7 @@ import it.reyboz.bustorino.backend.mato.FetcherReqResult
 import it.reyboz.bustorino.backend.mato.MatoAPIFetcher
 import it.reyboz.bustorino.data.NextGenDB
 import it.reyboz.bustorino.middleware.RecursionHelper
+import it.reyboz.bustorino.viewmodels.ArrivalsViewModel.Companion.getFetcherFromStrSource
 import java.util.concurrent.atomic.AtomicReference
 
 class ArrivalsRepository(private val appContext: Context) {
@@ -118,5 +119,20 @@ class ArrivalsRepository(private val appContext: Context) {
 
     companion object {
         private const val DEBUG_TAG = "BusTO-ArrivalsRepo"
+
+        @JvmStatic
+        fun constructFetchersFromStrList(sources: Array<String>): List<ArrivalsFetcher>{
+            val fetchers = mutableListOf<ArrivalsFetcher>()
+            for(s in sources){
+                val fe = getFetcherFromStrSource(s)
+                if(fe!=null){
+                    fetchers.add(fe)
+                } else{
+                    Log.d(ArrivalsViewModel.DEBUG_TAG, "Cannot convert fetcher source $s to a fetcher")
+                }
+            }
+
+            return fetchers
+        }
     }
 }

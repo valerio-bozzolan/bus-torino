@@ -137,7 +137,7 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
     }
 
     fun requestArrivalsForStop(stopId: String, fetchersSources: Array<String>){
-        val fetchers = constructFetchersFromStrList(fetchersSources)
+        val fetchers = ArrivalsRepository.constructFetchersFromStrList(fetchersSources)
         requestArrivalsForStop(stopId, fetchers)
     }
 
@@ -186,21 +186,6 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
                 null -> null
             }
             return fe
-        }
-
-        @JvmStatic
-        fun constructFetchersFromStrList(sources: Array<String>): List<ArrivalsFetcher>{
-            val fetchers = mutableListOf<ArrivalsFetcher>()
-            for(s in sources){
-                val fe = getFetcherFromStrSource(s)
-                if(fe!=null){
-                    fetchers.add(fe)
-                } else{
-                    Log.d(DEBUG_TAG, "Cannot convert fetcher source $s to a fetcher")
-                }
-            }
-
-            return fetchers
         }
     }
 
