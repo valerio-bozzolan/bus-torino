@@ -42,7 +42,7 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
     val appContext: Context = application.applicationContext
     private val executor = Executors.newFixedThreadPool(2)
     private val oldRepo = OldDataRepository(executor, application)
-
+    private val arrivalsRepo = ArrivalsRepository(application)
 
     val palinaFromArrivals = MediatorLiveData<Palina>()
     val palinaToShow = MediatorLiveData<Palina>()
@@ -132,7 +132,7 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
         oldRepo.requestStopsWithGtfsIDs(listOf("gtt:$stopId"), oldRepoStopCallback)
         arrivalsRequestRunningLiveData.value = true
         viewModelScope.launch(Dispatchers.IO){
-            runArrivalsFetching(stopId, fetchers, context)
+            runArrivalsFetching(stopId, fetchers)
         }
     }
 
@@ -141,107 +141,24 @@ class ArrivalsViewModel(application: Application): AndroidViewModel(application)
         requestArrivalsForStop(stopId, fetchers)
     }
 
-    private fun runArrivalsFetching(stopId: String, fetchers: List<ArrivalsFetcher>, appContext: Context) {
-
+    private fun runArrivalsFetching(stopId: String, fetchers: List<ArrivalsFetcher>) {
         if (fetchers.isEmpty()) {
-            //do nothing
             arrivalsRequestRunningLiveData.postValue(false)
             return
         }
 
-        // Equivalente del doInBackground nell'AsyncTask
-        val recursionHelper = RecursionHelper(fetchers.toTypedArray())
-        var resultPalina : Palina? = null
-
-        val stringBuilder = StringBuilder()
-        for (f in fetchers) {
-            stringBuilder.append("")
-            stringBuilder.append(f.javaClass.simpleName)
-            stringBuilder.append("; ")
+        val outcome = arrivalsRepo.fetchArrivals(stopId, fetchers, object : ArrivalsRepository.Listener {
+            override fun onFetcherStarted(source: Passaggio.Source) {
+                sourcesLiveData.postValue(source)
+            }
+            override fun onFetcherResult(result: Fetcher.Result) {
+                resultLiveData.postValue(result)
+            }
+        })
+        outcome.data?.let {
+            setResultAndPalinaFromFetchers(it, outcome.fetcherResult)
         }
-        Log.d(DEBUG_TAG, "Using fetchers: $stringBuilder")
-
-        val resultRef = AtomicReference<Fetcher.Result>()
-
-        while (recursionHelper.valid()) {
-
-            val fetcher = recursionHelper.getAndMoveForward()
-
-            sourcesLiveData.postValue(fetcher.sourceForFetcher)
-
-
-            if (fetcher is ArrivalsFetcherContext) {
-                fetcher.setContext(appContext)
-            }
-            Log.d(DEBUG_TAG, "Using the ArrivalsFetcher: ${fetcher.javaClass}")
-
-            // Verifica se è un fetcher per MetroStop da saltare
-            try {
-                if (fetcher is FiveTAPIFetcher && stopId.toInt() >= 8200) {
-                    continue
-                }
-            } catch (ex: NumberFormatException) {
-                Log.e(DEBUG_TAG, "The stop number is not a valid integer, expect failures")
-            }
-
-            // Legge i tempi di arrivo
-            val palina = fetcher.ReadArrivalTimesAll(stopId, resultRef)
-
-            Log.d(DEBUG_TAG, "Arrivals fetcher: $fetcher\n\tProgress: ${resultRef.get()}")
-
-
-            // Gestione del FiveTAPIFetcher per ottenere le direzioni
-            if (fetcher is FiveTAPIFetcher) {
-                val branchResultRef = AtomicReference<Fetcher.Result>()
-                val branches = fetcher.getDirectionsForStop(stopId, branchResultRef)
-                Log.d(DEBUG_TAG, "FiveTArrivals fetcher: $fetcher\n\tDetails req: ${branchResultRef.get()}")
-
-                if (branchResultRef.get() == Fetcher.Result.OK) {
-                    palina.addInfoFromRoutes(branches)
-
-                    // Inserisce i dati nel database
-                    viewModelScope.launch(Dispatchers.IO) {
-                        //modify the DB in another coroutine in the background
-                        NextGenDB.insertBranchesIntoDB(appContext,branches)
-                    }
-
-                } else {
-                    resultRef.set(Fetcher.Result.NOT_FOUND)
-                }
-            }
-
-            // Unisce percorsi duplicati
-            palina.mergeDuplicateRoutes(0)
-
-            if (resultRef.get() == Fetcher.Result.OK && palina.getTotalNumberOfPassages() == 0) {
-                resultRef.set(Fetcher.Result.EMPTY_RESULT_SET)
-                Log.d(DEBUG_TAG, "Setting empty results")
-            }
-            //reportProgress
-            resultLiveData.postValue(resultRef.get())
-
-            // Se è un MatoAPIFetcher con risultati validi, salviamo i dati
-            if (resultPalina == null && fetcher is MatoAPIFetcher && palina.queryAllRoutes().size > 0) {
-                resultPalina = palina
-            }
-
-            // Se abbiamo un risultato OK, restituiamo la palina
-            if (resultRef.get() == Fetcher.Result.OK) {
-                setResultAndPalinaFromFetchers(palina, Fetcher.Result.OK)
-
-                return
-            }
-            //end Fetchers loop
-        }
-
-        // Se arriviamo qui, tutti i fetcher hanno fallito
-        //failedAll = true
-
-        // Se abbiamo comunque una palina, la restituiamo
-        resultPalina?.let {
-            setResultAndPalinaFromFetchers(it, resultRef.get())
-        }
-        //in ogni caso, settiamo la richiesta come conclusa
+        //mark running false
         arrivalsRequestRunningLiveData.postValue(false)
         Log.d(DEBUG_TAG, "Finished fetchers available to search arrivals for palina stop $stopId")
     }
