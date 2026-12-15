@@ -67,7 +67,7 @@ class ArrivalsStopNotificationService : Service() {
         ArrivalsStopServiceState.setStop(stopRun)
         //if (job?.isActive != true) {
         if(job?.isActive == true) job?.cancel()
-            job = scope.launch {
+        job = scope.launch {
                 while (isActive) {
                     var messageText = ""
                     try {
