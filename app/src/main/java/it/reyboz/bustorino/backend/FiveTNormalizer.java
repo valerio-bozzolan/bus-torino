@@ -256,7 +256,7 @@ public abstract class FiveTNormalizer {
         }
     }
     @NonNull
-    public static String fixShortNameForDisplay(String routeID, boolean withBarratoSpace) {
+    public static String fixShortNameForDisplay(String routeIDInput, boolean withBarratoSpace) {
         /*if (routeID.length() == 3 && routeID.charAt(2) == 'B') {
             return routeID.substring(0, 2).concat("/");
         } else if (routeID.charAt(routeID.length() - 1) == '/' && routeID.charAt(routeID.length() - 2) == ' ') {
@@ -264,6 +264,12 @@ public abstract class FiveTNormalizer {
             return routeID.substring(0, routeID.length() - 2).concat("/");
         } else return routeID;
          */
+        String routeID = routeIDInput.trim();
+        //Handle specific cases
+        if (routeID.equals("13B"))
+            routeID = "13+";
+        else if (routeID.equals("68B"))
+            routeID = "68+";
         int len = routeID.length();
         final boolean isBarrato = (routeID.charAt(len-1) == 'B') || (routeID.charAt(len-1) == '/');
         if(isBarrato) {

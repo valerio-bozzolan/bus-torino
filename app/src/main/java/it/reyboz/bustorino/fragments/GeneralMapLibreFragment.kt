@@ -73,7 +73,9 @@ import it.reyboz.bustorino.util.ViewUtils
 import it.reyboz.bustorino.viewmodels.LivePositionsViewModel
 import it.reyboz.bustorino.viewmodels.MapStateViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -102,8 +104,11 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
+import java.time.Duration
+import java.time.Instant
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback {
     protected var map: MapLibreMap? = null
@@ -202,6 +207,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
     protected var vehShowing: String? = null
     protected var lastUpdateTime:Long = -2
     protected var jobUpdate: Job? = null
+    protected var jobTimeUpdateElapsed: Job? = null
 
     //private val lifecycleOwnerLiveData = viewLifecycleOwnerLiveData
 
@@ -480,6 +486,8 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
             //we are hiding a vehicle
             vehShowing = null
             updatePositionsIcons(true)
+            jobTimeUpdateElapsed?.cancel()
+            jobTimeUpdateElapsed = null
         }
         extraBottomTextView.visibility = View.GONE
 
@@ -755,7 +763,9 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
             linesBottomTextView.visibility = View.GONE
             arrivalsCard.visibility = View.GONE
 
-            extraBottomTextView.text = getString(R.string.updated_fill,  utils.unixTimestampToLocalTime(data.posUpdate.timestamp))
+            //extraBottomTextView.text = getString(R.string.updated_fill,  utils.unixTimestampToLocalTime(data.posUpdate.timestamp))
+            updateTimeSinceBusUpdate(data)
+            startBusTimeUpdater()
             extraBottomTextView.visibility = View.VISIBLE
             val vehInfo = VehicleUtils.getTypeForLabel(update.vehicle)
             if(vehInfo == null){
@@ -786,6 +796,49 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
         bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
         updatePositionsIcons(true)
         Log.d(DEBUG_TAG, "Shown vehicle $veh in bottom sheet")
+    }
+
+    protected fun startBusTimeUpdater(){
+        jobTimeUpdateElapsed?.cancel()
+        jobTimeUpdateElapsed = viewLifecycleOwner.lifecycleScope.launch {
+            while(isActive){
+                vehShowing?.let {veh ->
+                    val data = updatesByVehDict[veh]
+                    data?.let{
+                        updateTimeSinceBusUpdate(it)
+                    }
+                }
+                if(vehShowing==null&&isActive) cancel()
+                delay(10.seconds)
+            }
+        }
+    }
+
+    protected fun updateTimeSinceBusUpdate(data: LivePositionTripPattern){
+        val timestamp = data.posUpdate.timestamp
+
+        val now = Instant.now()
+        val then = Instant.ofEpochSecond(timestamp)
+
+        val delta = Duration.between(then, now)
+        assert(!delta.isNegative)
+
+        val hours = delta.toHours()
+        val minutes = delta.toMinutesPart()
+        val seconds = delta.toSecondsPart()
+        var upStr = "more than one hour ago"
+        if (hours.toInt() == 0){
+            upStr = ""
+            if (minutes >=1){
+                upStr+="$minutes min "
+            }
+            if (minutes < 1){
+                upStr+="$seconds s "
+            }
+            upStr+= "ago"
+        }
+
+        extraBottomTextView.text = getString(R.string.updated_fill,  upStr)
     }
 
     /**

@@ -15,21 +15,14 @@ class RouteAdapter(val routes: List<GtfsRoute>,
                    private val layoutId: Int = R.layout.entry_line_name_description) :
     RecyclerView.Adapter<RouteAdapter.ViewHolder>()
 {
-        val clickreference: WeakReference<ItemClicker>
-        init {
-            clickreference = WeakReference(click)
-        }
+        val clickReference: WeakReference<ItemClicker> = WeakReference(click)
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val descrptionTextView: TextView
-        val nameTextView : TextView
-        val innerCardView : CardView?
-        init {
-            // Define click listener for the ViewHolder's View
-            nameTextView = view.findViewById(R.id.lineShortNameTextView)
-            descrptionTextView = view.findViewById(R.id.lineDirectionTextView)
-            innerCardView = view.findViewById(R.id.innerCardView)
-        }
+        val descrptionTextView: TextView = view.findViewById(R.id.lineDirectionTextView)
+
+        // Define click listener for the ViewHolder's View
+        val nameTextView : TextView = view.findViewById(R.id.lineShortNameTextView)
+        val innerCardView : CardView = view.findViewById(R.id.innerCardView)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -49,7 +42,7 @@ class RouteAdapter(val routes: List<GtfsRoute>,
         holder.descrptionTextView.text = route.longName
 
         holder.itemView.setOnClickListener{
-            clickreference.get()?.onRouteItemClicked(route)
+            clickReference.get()?.onRouteItemClicked(route)
         }
     }
 

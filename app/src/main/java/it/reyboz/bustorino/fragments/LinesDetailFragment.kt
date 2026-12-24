@@ -123,6 +123,7 @@ class LinesDetailFragment() : GeneralMapLibreFragment() {
 
     private lateinit var stopsRecyclerView: RecyclerView
     private lateinit var descripTextView: TextView
+    private lateinit var titleTextView: TextView
     private var stopIDFromToShow = ""
     private var patternIdToShow = ""
     //adapter for recyclerView
@@ -224,7 +225,7 @@ class LinesDetailFragment() : GeneralMapLibreFragment() {
             hideStopOrBusBottomSheet()
         }
 
-        val titleTextView = rootView.findViewById<TextView>(R.id.titleTextView)
+        titleTextView = rootView.findViewById<TextView>(R.id.titleTextView)
         titleTextView.text = getString(R.string.line)+" "+ GtfsUtils.lineNameDisplayFromGtfsID(lineID)
 
         favoritesButton?.isClickable = true
@@ -391,6 +392,7 @@ class LinesDetailFragment() : GeneralMapLibreFragment() {
                 activity?.supportFragmentManager?.popBackStack()
                 return@observe
             }
+            titleTextView.text = getString(R.string.line_fill, route.getShortNameDisplay())
             descripTextView.text = route.longName
             descripTextView.visibility = View.VISIBLE
         }
