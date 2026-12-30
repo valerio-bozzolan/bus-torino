@@ -42,6 +42,7 @@ import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.cardview.widget.CardView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
@@ -220,7 +221,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
 
     //private lateinit var symbolManager: SymbolManager
     protected val mapStateViewModel: MapStateViewModel by viewModels()
-    protected var locationInitialized = false
+    protected var locationComponentInitialized = false
     protected var mapInitialized = false
     protected var receivedFirstLocation = false
 
@@ -257,7 +258,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
 
     protected val deviceLocationStatusListener = FusedNativeLocationProvider.LocationStatusListener { isEnabled ->
         mapStateViewModel.locationDeviceEnabled.value = isEnabled
-        if(locationEnabledOnDevice && !isEnabled && locationInitialized) {
+        if(locationEnabledOnDevice && !isEnabled && locationComponentInitialized) {
             warnLocationNotEnabledOnDevice()
             //setMapLocationEnabled(false)
         }
@@ -363,7 +364,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
     override fun onDestroyView() {
         bottomLayout = null
         mapInitialized = false
-        locationInitialized = false
+        locationComponentInitialized = false
         super.onDestroyView()
     }
 
@@ -385,7 +386,6 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
             mapStyle = style
             addImagesStyle(style)
 
-            // Gancio per layer e configurazioni specifiche dello stile
             onStyleLoaded(mapReady, style)
 
             checkInitMapLocation(mapReady, style, context)
@@ -544,7 +544,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
      */
     @SuppressLint("MissingPermission")
     protected fun initializeMapLocationComponent(map: MapLibreMap, context: Context, style: Style){
-        if(locationInitialized){
+        if(locationComponentInitialized){
             Log.w(DEBUG_TAG, "trying to initialize Location Component, but it is already done")
             return
         }
@@ -568,7 +568,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
         }else {
             setLocationComponentEnabled(true)
         }
-        locationInitialized = true
+        locationComponentInitialized = true
         onMapLocationComponentInitialized()
 
     }
@@ -1177,7 +1177,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
      */
     protected fun switchUserLocationStatus(view: View?) {
 
-        val enabled = locationInitialized && (locationComponent?.isLocationComponentEnabled == true)
+        val enabled = locationComponentInitialized && (locationComponent?.isLocationComponentEnabled == true)
         val context = context ?: return
         if (enabled) {
             if (!receivedFirstLocation) {
@@ -1195,8 +1195,9 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
                 }
             } else {
                 Log.d(DEBUG_TAG, "Requesting permissions to show location")
-                PermissionsHelper.getInstance(context)
-                    .checkRequestLocationPermissions(requireActivity(), positionRequestResponder)
+                PermissionsHelper.getInstance(4)
+                    .launchRequestPermissionOrShowMessage(requireActivity(), positionRequestResponder,
+                        FragmentKind.MAP)
             }
         } else {
             context.let {
@@ -1210,6 +1211,11 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
 
     }
 
+    private fun showLocationAsEnabled(enabled: Boolean){
+        mapStateViewModel.locationUserActive.value = enabled
+        onMapLocationEnabled(enabled)
+    }
+
     /**
      * Set the map location component enabled
      */
@@ -1217,12 +1223,16 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
     protected fun setMapLocationEnabled(enabled: Boolean){
         Log.d(DEBUG_TAG, "Setting map location enabled: $enabled")
         val locCompo = map?.locationComponent
-        if (locCompo!=null)
-            locCompo.isLocationComponentEnabled = enabled
-        else Log.w(DEBUG_TAG, "Asked to set location to $enabled but locationComponent is null")
-
-        mapStateViewModel.locationUserActive.value = enabled
-        onMapLocationEnabled(enabled)
+        if (locationComponentInitialized) {
+            if (locCompo != null) locCompo.isLocationComponentEnabled = enabled
+            else Log.w(DEBUG_TAG, "Asked to set location to $enabled but locationComponent is null")
+            showLocationAsEnabled(enabled)
+        } else if(enabled){
+            Log.w(DEBUG_TAG, "Trying to enable location when the map component has not been initialized")
+            showLocationAsEnabled(false)
+        } else{
+            showLocationAsEnabled(false) // enabled is false now
+        }
     }
 
     /**
@@ -1233,7 +1243,7 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
     protected fun checkInitMapLocation(mapReady: MapLibreMap,style: Style, context: Context) {
         //enable location
         val hasGps = deviceHasLocationProvider()
-        val permissionsHelper = PermissionsHelper.getInstance(context)
+        val permissionsHelper = PermissionsHelper.getInstance(4)
         if(hasGps) {
             if (PermissionsHelper.bothLocationPermissionsGranted(context)) {
                 Log.d(DEBUG_TAG, "Have got the location permission, init location component")
@@ -1241,7 +1251,12 @@ abstract class GeneralMapLibreFragment: ScreenBaseFragment(), OnMapReadyCallback
             }else {
                 var req = false
                 activity?.let{
-                    req = permissionsHelper.checkRequestLocationPermissions(it, positionRequestResponder)
+                    if(ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(),
+                        Manifest.permission.ACCESS_FINE_LOCATION)){
+                        req = permissionsHelper.launchRequestPermissionOrShowMessage(it,
+                            positionRequestResponder, FragmentKind.MAP)
+                    } // else, don't do anything
+
                 }
 
                 if(!req) {

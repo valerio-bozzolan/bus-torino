@@ -183,7 +183,7 @@ public class MainScreenFragment extends BarcodeFragment implements  FragmentList
         }
     }
 
-    private final ActivityResultLauncher<String[]> requestPermissionLauncher =
+    private final ActivityResultLauncher<String[]> requestPermissionNearbyLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), new ActivityResultCallback<>() {
                 @Override
                 public void onActivityResult(Map<String, Boolean> result) {
@@ -198,13 +198,7 @@ public class MainScreenFragment extends BarcodeFragment implements  FragmentList
                             || Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
                         locationPermissionGranted = true;
                         Log.w(DEBUG_TAG, "Starting position");
-                        /*if (mListener != null && getContext() != null) {
-                            if (locationManager == null)
-                                locationManager = AppLocationManager.getInstance(getContext());
-                            locationManager.addLocationRequestFor(requester);
-                        }
 
-                         */
                         // show nearby fragment
                         //showNearbyStopsFragment();
                         Log.d(DEBUG_TAG, "We have location permission");
@@ -660,7 +654,11 @@ public class MainScreenFragment extends BarcodeFragment implements  FragmentList
 
     private void showNearbyStopsFragmentChecking(boolean addToBackStack){
         if(!checkLocationPermission()){
-            requestLocationPermission();
+            //check to request permission
+            var helper = PermissionsHelper.Companion.getInstance(4);
+            //requestLocationPermission();
+            helper.launchRequestPermissionOrShowMessage(requireActivity(),
+                    requestPermissionNearbyLauncher, FragmentKind.NEARBY_STOPS);
             pendingNearbyStopsFragmentRequest = true;
             pendingNearbyAddToBackStack = addToBackStack;
             Log.d(DEBUG_TAG, "requesting location permission for nearby fragment");
@@ -1055,7 +1053,7 @@ public class MainScreenFragment extends BarcodeFragment implements  FragmentList
         if(shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)){
             makeToast(R.string.enable_position_message_nearby);
         }
-        requestPermissionLauncher.launch(LOCATION_PERMISSIONS);
+        requestPermissionNearbyLauncher.launch(LOCATION_PERMISSIONS);
     }
 
     private void showNearbyFragmentIfPossible(boolean addToBackStack) {

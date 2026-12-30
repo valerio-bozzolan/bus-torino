@@ -17,11 +17,10 @@
  */
 package it.reyboz.bustorino;
 
+import android.app.Application;
 import android.content.Context;
-
 import android.content.SharedPreferences;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.multidex.MultiDexApplication;
 import androidx.preference.PreferenceManager;
 import it.reyboz.bustorino.backend.utils;
 import it.reyboz.bustorino.data.PreferencesHolder;
@@ -34,13 +33,12 @@ import org.acra.config.DialogConfigurationBuilder;
 import org.acra.config.MailSenderConfigurationBuilder;
 import org.acra.data.StringFormat;
 
-import java.lang.reflect.Array;
 import java.util.*;
 
 import static org.acra.ReportField.*;
 
 
-public class BustoApp extends MultiDexApplication {
+public class BustoApp extends Application {
     private static final List<ReportField> REPORT_FIELDS = List.of(REPORT_ID, APP_VERSION_CODE, APP_VERSION_NAME,
             PACKAGE_NAME, PHONE_MODEL, BRAND, PRODUCT, ANDROID_VERSION, BUILD_CONFIG, CUSTOM_DATA,
             IS_SILENT, STACK_TRACE, INITIAL_CONFIGURATION, CRASH_CONFIGURATION, DISPLAY, USER_COMMENT,

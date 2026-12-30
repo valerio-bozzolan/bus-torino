@@ -17,62 +17,42 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.content.ContextCompat
 import it.reyboz.bustorino.R
+import it.reyboz.bustorino.fragments.FragmentKind
 import java.util.concurrent.atomic.AtomicInteger
 
-class PermissionsHelper private constructor(private val appContext: Context) {
+class PermissionsHelper private constructor(var maxTimeAsk: Int) {
 
-    /*
-    @get:RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
-    val notificationPermissions: Array<String>
-        //final static public String[] NOTIFICATION_PERMISSION={Manifest.permission.POST_NOTIFICATIONS};
-        get() = arrayOf<String>(Manifest.permission.POST_NOTIFICATIONS)
-
-     */
     private var askedTimesLocation = AtomicInteger(0)
 
     /**
      * Check if we launch the permission request or not
      */
-    fun checkRequestLocationPermissions(activity: Activity, launcher: ActivityResultLauncher<Array<String>>, maxTimes:Int = 4): Boolean {
+    fun launchRequestPermissionOrShowMessage(activity: Activity,
+                                             launcher: ActivityResultLauncher<Array<String>>,
+                                             kindFragment: FragmentKind): Boolean {
 
          //activity.getSharedPreferences(, Context.MODE_PRIVATE)
         var launched = false
         if(shouldShowRequestPermissionRationale(activity,Manifest.permission.ACCESS_FINE_LOCATION)){
-            Toast.makeText(activity, R.string.enable_position_message_map, Toast.LENGTH_LONG).show()
-        } /*else{
+            val strId = when(kindFragment){
+                FragmentKind.MAP -> R.string.enable_position_message_map
+                else -> R.string.no_permission_dialog_text_location
+            }
+            Toast.makeText(activity, strId, Toast.LENGTH_LONG).show()
+        } else{
             //cannot show the dialog anymore, go to the settings
-            openShowAppSettingsLocationDialog()
+            openShowAppSettingsLocationDialog(activity)
         }
-        */
+
         val reqTimes = askedTimesLocation.getAndIncrement()
         Log.d(DEBUG_TAG, "Requesting location permissions, asked ${reqTimes} times ")
-        if(reqTimes > maxTimes){
-            openShowAppSettingsLocationDialog()
+        if(reqTimes > maxTimeAsk){
+            openShowAppSettingsLocationDialog(activity)
         } else{
             launcher.launch(LOCATION_PERMISSIONS)
             launched = true
         }
         return launched
-    }
-
-    /**
-     * Show alert dialog to enable location permission
-     */
-    fun openShowAppSettingsLocationDialog() {
-        val context = appContext
-        val builder = AlertDialog.Builder(context)
-
-        builder.setTitle(R.string.no_permission_dialog_title)
-        builder.setMessage(R.string.no_permission_dialog_text_location)
-        builder.setPositiveButton(
-            R.string.no_permission_dialog_open,
-            DialogInterface.OnClickListener { dialogInterface: DialogInterface?, i: Int ->
-                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.setData(Uri.fromParts("package", context.getPackageName(), null))
-                context.startActivity(intent)
-            })
-        builder.setNegativeButton(android.R.string.cancel, null)
-        builder.show()
     }
 
 
@@ -87,7 +67,6 @@ class PermissionsHelper private constructor(private val appContext: Context) {
             )
         }
     }
-
 
 
     companion object{
@@ -135,10 +114,31 @@ class PermissionsHelper private constructor(private val appContext: Context) {
         @Volatile
         private var instance: PermissionsHelper? = null
 
-        fun getInstance(context: Context) =
+        fun getInstance(maxTimeAsk: Int) =
             instance ?: synchronized(this) {
-                instance ?: PermissionsHelper(context.applicationContext).also { instance = it }
+                (instance ?: PermissionsHelper(maxTimeAsk).also { instance = it }
+                        ).also { it.maxTimeAsk = maxTimeAsk }
             }
 
+
+        /**
+         * Show alert dialog to enable location permission
+         */
+        @JvmStatic
+        fun openShowAppSettingsLocationDialog(con: Context) {
+            val builder = AlertDialog.Builder(con)
+
+            builder.setTitle(R.string.no_permission_dialog_title)
+            builder.setMessage(R.string.no_permission_dialog_text_location)
+            builder.setPositiveButton(
+                R.string.no_permission_dialog_open,
+                DialogInterface.OnClickListener { dialogInterface: DialogInterface?, i: Int ->
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    intent.setData(Uri.fromParts("package", con.getPackageName(), null))
+                    con.startActivity(intent)
+                })
+            builder.setNegativeButton(android.R.string.cancel, null)
+            builder.show()
+        }
     }
 }

@@ -167,7 +167,7 @@ class MapLibreFragment : GeneralMapLibreFragment() {
         }
         followUserButton.setOnClickListener {
             // onClick user following button
-            if(context!=null && locationInitialized && (locationComponent?.isLocationComponentEnabled ?: false)){
+            if(context!=null && locationComponentInitialized && (locationComponent?.isLocationComponentEnabled ?: false)){
 
                 // CameraMode.TRACKING makes the camera move and jump to the location
                setFollowUserLocation(!followingUserLocation)
@@ -426,7 +426,7 @@ class MapLibreFragment : GeneralMapLibreFragment() {
         try{
             //save last location
             map?.locationComponent?.let{
-                if(locationInitialized && it.isLocationComponentActivated){
+                if(locationComponentInitialized && it.isLocationComponentActivated){
                     stopsViewModel.lastUserLocation = it.lastKnownLocation
                 }
             }
@@ -608,7 +608,7 @@ class MapLibreFragment : GeneralMapLibreFragment() {
 
         val it = location
         //val notShowingStopOrVehicle = s//vehShowing.isNullOrEmpty() && shownStopInBottomSheet != null
-        if(locationInitialized && !receivedFirstLocation) {
+        if(locationComponentInitialized && !receivedFirstLocation) {
             //only zoom if the user position is close enough to the center
             val newPoint = LatLng(it.latitude, it.longitude)
             if(newPoint.distanceTo(DEFAULT_LATLNG) > MAX_DIST_KM * 1000){
@@ -666,7 +666,7 @@ class MapLibreFragment : GeneralMapLibreFragment() {
      * This sets both the status on the component if it has been activated and the icon in the Fragment
      */
     private fun setFollowUserLocation(enabled: Boolean){
-        if(locationInitialized) {
+        if(locationComponentInitialized) {
             locationComponent?.let{
                 it.cameraMode = if(enabled) CameraMode.TRACKING else CameraMode.NONE
             }

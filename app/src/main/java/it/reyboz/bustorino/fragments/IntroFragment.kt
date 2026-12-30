@@ -104,17 +104,17 @@ class IntroFragment : Fragment() {
             4 ->{
                 setImageBitmap(imageHolder, R.drawable.tuto_map, 300f)
                 textView.text = utils.convertHtml(getString(R.string.tutorial_map))
-                if (Build.VERSION.SDK_INT >= 23) {
-                    //only show if running on Android M or above
-                    val permGranted = (PermissionsHelper.anyLocationPermissionsGranted(requireContext()))
-                    setInteractButtonState(ButtonState.LOCATION, !permGranted)
-                    interactButton.setOnClickListener {
-                        //ask location permission
-                        PermissionsHelper.getInstance(requireContext()).checkRequestLocationPermissions(requireActivity(), locationRequestResLauncher)
-                        //locationRequestResLauncher.launch(Permissions.LOCATION_PERMISSIONS)
-                    }
-                    interactButton.visibility = View.VISIBLE
+                //only show if running on Android M or above
+                val permGranted = (PermissionsHelper.anyLocationPermissionsGranted(requireContext()))
+                setInteractButtonState(ButtonState.LOCATION, !permGranted)
+                interactButton.setOnClickListener {
+                    //ask location permission
+                    PermissionsHelper.getInstance(4).launchRequestPermissionOrShowMessage(
+                        requireActivity(),
+                        locationRequestResLauncher,
+                        FragmentKind.MAP)
                 }
+                interactButton.visibility = View.VISIBLE
 
             }
             5 ->{
