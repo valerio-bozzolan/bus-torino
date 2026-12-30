@@ -228,6 +228,13 @@ public class Stop implements Comparable<Stop>, Parcelable {
         }
     }
 
+    public final @NonNull String getStopIDWithName(){
+        String name = getStopDisplayName();
+        if(name == null)
+            return this.ID;
+        else return this.ID +" - "+name;
+    }
+
     /**
      * Same as getStopDisplayName, only returns default name.<br>
      * I'd use an @see tag, but Android Studio is incapable of understanding that getStopDefaultName

@@ -6,4 +6,7 @@
     <item
         android:id="@+id/action_show_direction"
         android:title="@string/action_show_direction"/>
+    <item
+        android:id="@+id/action_watch_line_arrivals"
+        android:title="@string/action_watch_line_arrivals_text" />
 </menu>

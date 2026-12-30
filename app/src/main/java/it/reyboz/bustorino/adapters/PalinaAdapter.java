@@ -22,6 +22,7 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.preference.PreferenceManager;
@@ -36,6 +37,7 @@ import android.view.ViewGroup;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,7 +48,6 @@ import it.reyboz.bustorino.backend.Route;
 import it.reyboz.bustorino.backend.utils;
 import it.reyboz.bustorino.util.PassaggiSorter;
 import it.reyboz.bustorino.util.RouteSorterByArrivalTime;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * This once was a ListView Adapter for BusLine[].
@@ -76,16 +77,15 @@ public class PalinaAdapter extends RecyclerView.Adapter<PalinaAdapter.PalinaView
     private final PalinaClickListener mRouteListener;
 
     @NonNull
-    @NotNull
     @Override
-    public PalinaViewHolder onCreateViewHolder(@NonNull @NotNull ViewGroup parent, int viewType) {
+    public PalinaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(ROW_LAYOUT, parent, false);
         return new PalinaViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull @NotNull PalinaViewHolder vh, int position) {
+    public void onBindViewHolder(@NonNull PalinaViewHolder vh, int position) {
         final Route route = mRoutes.get(position);
         final Context con = vh.itemView.getContext();
         final Resources res = con.getResources();
@@ -194,7 +194,7 @@ public class PalinaAdapter extends RecyclerView.Adapter<PalinaAdapter.PalinaView
         final TextView rowRouteTimetable;
         final ImageView busIcon;
 
-        public PalinaViewHolder(@NonNull @NotNull View view) {
+        public PalinaViewHolder(@NonNull View view) {
             super(view);
             routeIDTextView = view.findViewById(R.id.routeNameTextView);
             routeCard = view.findViewById(R.id.routeCard);
@@ -232,6 +232,8 @@ public class PalinaAdapter extends RecyclerView.Adapter<PalinaAdapter.PalinaView
             } else if (id == R.id.action_show_direction) {
                 mRouteListener.showRouteFullDirection(route);
                 return true;
+            } else if(id == R.id.action_watch_line_arrivals){
+                mRouteListener.watchArrivalTimes(route);
             }
             return false;
         });
@@ -298,5 +300,10 @@ public class PalinaAdapter extends RecyclerView.Adapter<PalinaAdapter.PalinaView
          * @param route partial line info
          */
         void requestShowingRoute(Route route);
+
+        /**
+         * Request
+         */
+        void watchArrivalTimes(@NonNull Route route);
     }
 }

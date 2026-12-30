@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical"
+              android:paddingHorizontal="18dp"
+              android:paddingTop="18dp"
+              android:paddingBottom="10dp"
+>
+
+    <TextView
+            android:id="@+id/lineTitleTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/lato_bold"
+            android:textSize="22sp"
+            android:text="@string/dialog_line_watch_title"
+     />
+    <TextView
+            android:id="@+id/stopDialogLineTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/lato_regular"
+            android:textSize="17sp"
+            android:text="@string/dialog_line_watch_text_stop"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="5dp"
+
+    />
+    <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/lato_regular"
+            android:textSize="17sp"
+            android:text="@string/dialog_line_watch_explanation"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+
+    />
+
+
+    <com.google.android.material.slider.Slider
+            android:id="@+id/alertSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="0"
+            android:valueTo="30"
+            android:stepSize="1"
+            app:labelBehavior="gone" />
+
+    <TextView
+            android:id="@+id/alertLabel"
+            android:fontFamily="@font/lato_regular"
+            android:textSize="17sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="18dp"
+            android:text="@string/dialog_line_alert_time"
+    />
+    <TextView
+            android:id="@+id/hintText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/lato_regular"
+            android:textSize="17sp"
+            android:visibility="gone"
+            android:text="Con 0 resta solo la notifica persistente, senza avviso."
+    />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+>
+
+        <Button
+                android:id="@+id/stopButton"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/stop_service_notification"
+                android:textColor="?attr/colorError"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/confirmButton"
+                app:layout_constraintHorizontal_chainStyle="packed"
+        />
+
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/confirmButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_centerVertical="true"
+                android:layout_alignParentEnd="true"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+
+        />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

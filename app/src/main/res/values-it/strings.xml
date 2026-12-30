@@ -275,4 +275,34 @@ Guarda nelle <b>Impostazioni</b> per personalizzare l\'app come preferisci, e su
     <string name="already_center_bottom_sheet_vehicle">Mappa già centrata sul veicolo</string>
     <string name="nav_home_text">Home</string>
     <string name="alert_stop_fill">Avvisi per la fermata %1$s:</string>
+
+    <!--
+     MONITORING SERVICE
+     -->
+    <string name="action_watch_line_arrivals_text">Imposta notifica per la linea</string>
+    <string name="stop_service_notification">Ferma monitoraggio</string>
+    <string name="watch_stop_service_title">Monitoraggio orari d\'arrivo in background</string>
+    <!-- A simple string saying "from" - meaning "coming from" -->
+    <string name="from_lower_simple">da</string>
+    <string name="minute_single">minuto</string>
+    <string name="minutes_single">minuti</string>
+    <!-- Bus is arriving now -->
+    <string name="line_arriving_now">in arrivo ora!</string>
+    <string name="line_arriving_future_fill">in arrivo tra %1$d %2$s</string>
+    <string name="real_time_arrival_lower">(in tempo reale)</string>
+    <string name="bus_arrival_notification_title_fill">Linea %1$s %2$s</string>
+    <string name="line_arriving_stop_fill">Alla fermata %1$s</string>
+
+    <!--
+    FOR THE DIALOG LINE
+    -->
+    <string name="dialog_line_watch_title">Notifica arrivi linea %1$s</string>
+    <string name="dialog_line_watch_text_stop">Fermata: %1$s</string>
+    <string name="dialog_line_watch_explanation">Controlla continuamente orari di arrivo in background e ricevi una notifica quando sta per arrivare il bus.</string>
+    <string name="dialog_line_alert_time">Invia notifica %1$d %2$s prima dell\'orario di arrivo</string>
+    <string name="notification_disabled">Non inviare nessuna notifica</string>
+    <!-- Stop something, not in the "bus stop" sense asd -->
+    <string name="stop_end">Ferma</string>
+    <string name="start_monitoring">Inizia monitoraggio</string>
+    <string name="update_simple">Aggiorna</string>
 </resources>

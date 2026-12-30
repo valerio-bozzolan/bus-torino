@@ -18,6 +18,7 @@
 package it.reyboz.bustorino.fragments
 
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.os.Bundle
 import android.util.Log
@@ -48,7 +49,10 @@ import it.reyboz.bustorino.data.AppDataProvider
 import it.reyboz.bustorino.data.NextGenDB
 import it.reyboz.bustorino.data.UserDB
 import it.reyboz.bustorino.middleware.CoroutineFavoriteAction
+import it.reyboz.bustorino.services.ArrivalsStopNotificationService
 import it.reyboz.bustorino.util.LinesNameSorter
+import it.reyboz.bustorino.viewmodels.ArrivalsRepository
+import it.reyboz.bustorino.viewmodels.ArrivalsRepository.Companion.getDisplayArrivalsSource
 import it.reyboz.bustorino.viewmodels.ArrivalsViewModel
 import it.reyboz.bustorino.viewmodels.ServiceAlertsViewModel
 import java.util.*
@@ -69,6 +73,7 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
     //Views
     protected lateinit var addToFavorites: ImageButton
     protected lateinit var openInMapButton: ImageButton
+
     protected lateinit var arrivalsSourceTextView: TextView
     private lateinit var messageTextView: TextView
     private lateinit var preMessageTextView: TextView // this hold the "Arrivals at: " text
@@ -91,7 +96,7 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
     private var layoutManager: GridLayoutManager? = null
 
     //private View canaryEndView;
-    private var fetchers: List<ArrivalsFetcher?> =  ArrayList()
+    private var fetchers: List<ArrivalsFetcher> =  ArrayList()
     private val arrivalsViewModel : ArrivalsViewModel by viewModels()
     private val alertsViewModel: ServiceAlertsViewModel by activityViewModels()
     private var reloadOnResume = true
@@ -119,6 +124,20 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
 
         override fun requestShowingRoute(route: Route) {
             showRoutesInLinesFragment(route)
+        }
+
+        override fun watchArrivalTimes(route: Route) {
+            /*context?.let {
+                ArrivalsStopNotificationService.startService(it, getStopID(), route.displayCode, route.gtfsId, 5,
+                    getCurrentFetchersAsArray().map { f-> f.sourceForFetcher }.toTypedArray())
+            }
+             */
+            arrivalsViewModel.palinaToShow.value?.let{
+                LineAlertDialogFragment.newInstance(it,route.displayCode).show(
+                    childFragmentManager, LineAlertDialogFragment.TAG
+                )
+            }
+
         }
     }
 
@@ -311,7 +330,7 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
         // this is only for the progress
         arrivalsViewModel.sourcesLiveData.observe(viewLifecycleOwner){
             Log.d(DEBUG_TAG, "Using arrivals source: $it")
-            val srcString = getDisplayArrivalsSource(it,requireContext())
+            val srcString = ArrivalsRepository.getDisplayArrivalsSource(it,requireContext())
             loadingMessageTextView.text = getString(R.string.searching_arrivals_fmt, srcString)
         }
 
@@ -398,6 +417,8 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
         else
             loadingMessageTextView.text = getString(R.string.no_arrivals_stop)
     }
+
+
 
     override fun onResume() {
         super.onResume()
@@ -494,7 +515,7 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
         setOption(requireContext(), OPTION_SHOW_LEGEND, false)
     }
 
-    fun getCurrentFetchersAsArray(): Array<out ArrivalsFetcher?> {
+    fun getCurrentFetchersAsArray(): Array<ArrivalsFetcher> {
         val r= fetchers.toTypedArray()
             //?: emptyArray<ArrivalsFetcher>()
         return r
@@ -586,7 +607,7 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
      */
     protected fun showArrivalsSources(p: Palina) {
         val source = p.passaggiSourceIfAny
-        val source_txt = getDisplayArrivalsSource(source, requireContext())
+        val source_txt = ArrivalsRepository.getDisplayArrivalsSource(source, requireContext())
         //
         val updatedFetchers = adjustFetchersToSource(source)
         if (!updatedFetchers) Log.w(DEBUG_TAG, "Tried to update the source fetcher but it didn't work")
@@ -869,17 +890,6 @@ class ArrivalsFragment : ResultBaseFragment(), LoaderManager.LoaderCallbacks<Cur
         @JvmStatic
         fun getArrivalsWorkID(stopID: String) = "arrivals_search_$stopID"
 
-        @JvmStatic
-        fun getDisplayArrivalsSource(source: Source, context: Context): String{
-            return when (source) {
-                Source.GTTJSON -> context.getString(R.string.gttjsonfetcher)
-                Source.FiveTAPI -> context.getString(R.string.fivetapifetcher)
-                Source.FiveTScraper -> context.getString(R.string.fivetscraper)
-                Source.MatoAPI -> context.getString(R.string.source_mato)
-                Source.UNDETERMINED ->                 //Don't show the view
-                    context.getString(R.string.undetermined_source)
 
-            }
-        }
     }
 }

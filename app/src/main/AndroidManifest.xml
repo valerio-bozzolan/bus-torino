@@ -12,11 +12,11 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <uses-permission
             android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- this is to REMOVE the permission from MQTT service -->
-    <!--<uses-permission
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission
             android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
-            tools:node="remove"/>
-            -->
+            />
+
 
     <queries>
         <intent>
@@ -117,9 +117,14 @@
                     android:value="it.reyboz.bustorino.ActivityPrincipal"/>
         </activity>
 
-        <service tools:node="replace" android:name="info.mqtt.android.service.MqttService"
+        <service tools:node="replace"
+                 android:name="info.mqtt.android.service.MqttService"
                  android:exported="false"
         />
+        <service android:name=".services.ArrivalsStopNotificationService"
+                 android:foregroundServiceType="dataSync"
+                 android:exported="false"
+                 />
     </application>
 
 </manifest>

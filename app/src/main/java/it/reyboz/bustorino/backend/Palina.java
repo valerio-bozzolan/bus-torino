@@ -26,12 +26,10 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 import it.reyboz.bustorino.util.LinesNameSorter;
+import it.reyboz.bustorino.util.PassaggiSorter;
 
 /**
  * Timetable for multiple routes.<br>
@@ -215,6 +213,22 @@ public class Palina extends Stop implements Parcelable {
 
     public void sortRoutes() {
         Collections.sort(this.routes);
+    }
+
+    /**
+     * Sort all the Passaggi for each route internally
+     */
+    public void sortAllPassaggi(){
+        var source = getPassaggiSourceIfAny();
+        Comparator<Passaggio> sorter = null;
+
+        if(source == Passaggio.Source.GTTJSON){
+            sorter = new PassaggiSorter();
+        }
+        for(Route r: routes){
+            if(sorter!=null) r.passaggi.sort(sorter);
+            else Collections.sort(r.passaggi);
+        }
     }
 
     /**

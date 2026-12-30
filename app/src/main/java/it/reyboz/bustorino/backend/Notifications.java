@@ -13,6 +13,9 @@ public class Notifications {
     public static final String DB_UPDATE_CHANNELS_ID ="Database Update";
     public static final String MATO_LIVE_POSITIONS_CHANNEL="Live Positions";
 
+    public static final String ARRIVAL_TIMES_CHANNELS_ID="Arrival Times Bus Notification";
+    public static final String ARRIVAL_TIMES_WATCH_ID="Arrival Times Watching";
+
     //match this value to the one used by the MQTTAndroidClient MANUALLY
 
     public static void createDefaultNotificationChannel(Context context) {
@@ -51,10 +54,10 @@ public class Notifications {
     }
 
 
-    public static Notification makeDBUpdateLowPriorityNotification(Context context, String title){
+    public static Notification makeDBUpdateLowPriorityNotification(Context context, String title, int iconId){
         return new NotificationCompat.Builder(context, Notifications.DB_UPDATE_CHANNELS_ID)
                 //.setContentIntent(PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), Constants.PENDING_INTENT_FLAG_IMMUTABLE))
-                .setSmallIcon(R.drawable.ic_bus_stilized_transparent)
+                .setSmallIcon(iconId)
                 .setOngoing(true)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
@@ -66,10 +69,14 @@ public class Notifications {
                 .build();
     }
 
+    public static Notification makeDBUpdateLowPriorityNotification(Context context, String title){
+        return makeDBUpdateLowPriorityNotification(context, title, R.drawable.database_down_boostrap);
+    }
+
     public static Notification makeLivePositionsNotification(Context context,String title){
         return new NotificationCompat.Builder(context, Notifications.MATO_LIVE_POSITIONS_CHANNEL)
                 //.setContentIntent(PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), Constants.PENDING_INTENT_FLAG_IMMUTABLE))
-                .setSmallIcon(R.drawable.ic_bus_stilized_transparent)
+                .setSmallIcon(R.drawable.bus_wifi_fill)
                 .setOngoing(true)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
@@ -99,6 +106,31 @@ public class Notifications {
                 Notifications.DB_UPDATE_CHANNELS_ID,
                 context.getString(R.string.database_notification_channel),
                 NotificationManager.IMPORTANCE_MIN
+            );
+            NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
+
+    public static void createArrivalsChannel(Context context){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    Notifications.ARRIVAL_TIMES_CHANNELS_ID,
+                    context.getString(R.string.arrivals_notification_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT
+            );
+            channel.setDescription(context.getString(R.string.arrivals_notification_channel_descript));
+            NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
+
+    public static void createArrivalsWatchingChannel(Context context){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    Notifications.ARRIVAL_TIMES_WATCH_ID,
+                    context.getString(R.string.arrivals_notification_service_channel),
+                    NotificationManager.IMPORTANCE_LOW
             );
             NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);

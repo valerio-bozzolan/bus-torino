@@ -105,5 +105,10 @@
 
     </style>
 
+    <style name="TextAppearance.MyApp.Default"  parent="TextAppearance.AppCompat">
+        <item name="android:textColor">@color/color_text_grey</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
 
 </resources>
